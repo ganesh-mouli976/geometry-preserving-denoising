@@ -1,0 +1,244 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme{Madrid}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\setbeamertemplate{navigation symbols}{}
+\graphicspath{{../results/figures/}{../Segmentation_lesions/figures/}}
+
+\title[Geometry-Preserving Denoising]{Geometry-Preserving Medical Image Denoising\\Using Variational Regularization}
+\subtitle{TV (ROF) and second-order TGV on BrainWeb MRI}
+\author[J. G. Mouli]{Janipireddy Ganesh Mouli}
+\institute[IISc]{E9 241 Digital Image Processing, IISc Bengaluru}
+\date{}
+
+\begin{document}
+
+% ---------------------------------------------------------------- 1
+\begin{frame}[plain]
+  \titlepage
+  \vfill
+  {\footnotesize Individual project. Code: \texttt{github.com/ganesh-mouli976/geometry-preserving-denoising}}
+\end{frame}
+
+% ---------------------------------------------------------------- 2
+\begin{frame}{Motivation and goal}
+  \begin{itemize}
+    \item MRI is noisy (Rician); denoising must not damage \textbf{geometry}:
+          edges, thin structures, small lesions
+    \item PSNR / SSIM are global; they do not say whether contours survive
+    \item Classical filters smooth edges; TV keeps edges but causes \textbf{staircasing}
+    \item TGV$^2$ penalises second-order structure $\Rightarrow$ fewer staircase artefacts
+  \end{itemize}
+  \vspace{4pt}
+  \textbf{Questions}
+  \begin{enumerate}
+    \item Do TV / TGV preserve geometry better than classical filters?
+    \item Where do they fail, and how sensitive are they to parameters?
+    \item Do they keep small MS lesions on T2 brain slices?
+  \end{enumerate}
+  \vspace{4pt}
+  {\small Data: BrainWeb T1 (0--9\,\% noise) and BrainWeb MS-lesion T2; a synthetic phantom with exact boundaries.}
+\end{frame}
+
+% ---------------------------------------------------------------- 3
+\begin{frame}{Method 1: TV denoising (ROF)}
+  \[
+    \min_u \tfrac12\|u-f\|_2^2 + \lambda\,\mathrm{TV}(u),\qquad
+    \mathrm{TV}(u)=\sum_{i,j}|\nabla u_{i,j}|
+  \]
+  \textbf{Solver: Chambolle's dual projection} (tau $=0.25$)
+  \[
+    p^{k+1}=\frac{p^k+\tau\,\nabla(\operatorname{div}p^k-f/\lambda)}
+                 {1+\tau\,|\nabla(\operatorname{div}p^k-f/\lambda)|},
+    \qquad u=f-\lambda\operatorname{div}p
+  \]
+  \begin{itemize}
+    \item Edge-preserving, convex, unique minimiser
+    \item Piecewise-constant bias $\Rightarrow$ staircasing on ramps
+    \item Parameter: $\lambda$ (strength)
+  \end{itemize}
+  {\footnotesize Rudin, Osher, Fatemi, \emph{Physica D} 1992 \quad|\quad
+   Chambolle, \emph{JMIV} 2004}
+\end{frame}
+
+% ---------------------------------------------------------------- 4
+\begin{frame}{Method 2: TGV$^2$ denoising}
+  \[
+    \min_{u,w}\ \tfrac12\|u-f\|_2^2+\alpha_1\|\nabla u-w\|_1+\alpha_0\|\mathcal{E}(w)\|_1,
+    \qquad \mathcal{E}(w)=\tfrac12(\nabla w+\nabla w^{T})
+  \]
+  \begin{itemize}
+    \item $w$ is a free vector field: affine regions cost nothing $\Rightarrow$ no staircasing
+    \item $\alpha_0/\alpha_1\to\infty$ recovers TV-like behaviour
+  \end{itemize}
+  \textbf{Solver: Chambolle--Pock primal--dual}
+  \begin{itemize}
+    \item Dual variables for $\nabla u-w$ and $\mathcal{E}(w)$, step sizes $\tau=\sigma=1/\sqrt{12}$
+    \item $\mathcal{E}$ stored as $(E_{11},E_{22},\sqrt2E_{12})$ so the norm is Euclidean
+    \item Adjoint-consistent operators (checked numerically)
+  \end{itemize}
+  {\footnotesize Bredies, Kunisch, Pock, \emph{SIAM J. Imaging Sci.} 2010 \quad|\quad
+   Chambolle, Pock, \emph{JMIV} 2011 \quad|\quad Knoll et al., \emph{MRM} 2011}
+\end{frame}
+
+% ---------------------------------------------------------------- 5
+\begin{frame}{Implementation, verification, protocol}
+  \begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    \textbf{What I implemented}
+    \begin{itemize}
+      \item TV (Chambolle) and TGV$^2$ (Chambolle--Pock) from scratch in NumPy
+      \item Metrics, Canny-contour F1, Chamfer distance, phantom, lesion pipeline
+    \end{itemize}
+    \textbf{Borrowed / library}
+    \begin{itemize}
+      \item Baselines (mean, Gaussian, median, bilateral, NLM, Perona--Malik) via scikit-image / OpenCV / SciPy
+      \item BrainWeb data (Kwan et al. 1999)
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \textbf{Verification}
+    \begin{itemize}
+      \item TV vs \texttt{skimage.denoise\_tv\_chambolle}
+      \item TGV: adjoint test $\langle Kx,y\rangle=\langle x,K^{T}y\rangle$
+      \item Convergence (energy) curves for both solvers
+    \end{itemize}
+    \textbf{Protocol}
+    \begin{itemize}
+      \item Parameters tuned per method and noise level by best PSNR (oracle)
+      \item Fixed Canny setting; boundary F1 with 2\,px tolerance
+      \item Fixed seeds, 7 executed notebooks
+    \end{itemize}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 6
+\begin{frame}{Results 1: Gaussian noise on a BrainWeb slice}
+  \centering
+  \includegraphics[height=0.40\textheight]{gaussian_metrics.png}
+  \par\vspace{4pt}
+  \begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    {\small PSNR (dB)\par}
+    \begin{tabular}{lrrrr}
+      \toprule
+      $\sigma$ & 0.02 & 0.05 & 0.10 & 0.15\\
+      \midrule
+      Gaussian & 36.7 & 32.1 & 28.7 & 26.6\\
+      NLM      & \textbf{39.9} & \textbf{34.3} & 29.6 & 27.0\\
+      TV       & 38.2 & 32.6 & 28.8 & 26.6\\
+      TGV      & 39.0 & 33.6 & \textbf{29.9} & \textbf{27.8}\\
+      \bottomrule
+    \end{tabular}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{itemize}\small
+      \item TGV beats TV in PSNR at every level
+      \item NLM wins at low noise, TGV at high noise
+      \item TV / TGV take about 0.5--1\,s per slice; Gaussian takes about 1\,ms
+    \end{itemize}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 7
+\begin{frame}{Results 2: Geometry, not just PSNR}
+  \begin{columns}[T]
+  \begin{column}{0.5\textwidth}
+    \includegraphics[width=\linewidth]{brain_contours.png}
+  \end{column}
+  \begin{column}{0.48\textwidth}
+    {\small Chamfer distance of Canny contours (lower is better)\par}
+    \vspace{2pt}
+    \begin{tabular}{lrrr}
+      \toprule
+      $\sigma$ & 0.05 & 0.10 & 0.15\\
+      \midrule
+      Noisy    & 0.51 & 3.10 & 3.36\\
+      Gaussian & 0.37 & 1.51 & 1.97\\
+      NLM      & 0.27 & \textbf{0.49} & \textbf{0.71}\\
+      TV       & \textbf{0.24} & 0.50 & 1.13\\
+      TGV      & 0.25 & 0.92 & 1.12\\
+      \bottomrule
+    \end{tabular}
+    \vspace{6pt}
+    \begin{itemize}\small
+      \item TV best at $\sigma=0.05$, NLM best at 0.10 and 0.15; TV $\approx$ TGV at 0.15
+      \item Phantom: trade-off curves, ramp profiles, thin lines, staircasing, failure cases
+      \item Higher PSNR does not imply better contours
+    \end{itemize}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 8
+\begin{frame}{Results 3: Staircasing, thin lines, Rician noise}
+  \begin{columns}[T]
+  \begin{column}{0.42\textwidth}
+    \includegraphics[width=\linewidth]{ramp_profile.png}
+  \end{column}
+  \begin{column}{0.56\textwidth}
+    \includegraphics[width=\linewidth]{thin_lines.png}
+    \vspace{2pt}
+    \includegraphics[width=\linewidth]{rician_metrics.png}
+  \end{column}
+  \end{columns}
+  \vspace{2pt}
+  \begin{itemize}\small
+    \item \textbf{Ramp:} TV breaks the smooth ramp into steps (staircasing); TGV follows it. Both have the same MSE inside the ramp (0.00019), so MSE alone hides it
+    \item \textbf{Thin lines:} TV and TGV behave alike; a 1\,px line drops from 0.90 to about 0.63, wider lines lose less
+    \item \textbf{Rician (1--9\,\%):} bias correction $\sqrt{\max(f^2-2\sigma^2,0)}$ raises PSNR for every method (9\,\%: TGV 28.6 $\to$ 32.9 dB, NLM 28.7 $\to$ 33.0 dB)
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------- 9
+\begin{frame}{Extension: MS lesions on T2 (proxy mask)}
+  \centering
+  \includegraphics[height=0.36\textheight]{selected_slices_mask.png}
+  \par {\footnotesize 4 slices (3 largest-lesion + 1 small-lesion), 33 lesions. \textbf{Mask is a proxy from the clean image}; no BrainWeb lesion labels were available.\par}
+  \vspace{3pt}
+  \begin{columns}[T]
+  \begin{column}{0.52\textwidth}
+    {\scriptsize 9\,\% noise, bias-corrected, mean of 4 slices\par}
+    \begin{tabular}{lcccc}
+      \toprule
+      & Dice & Contrast R & Small det. & PSNR\\
+      \midrule
+      Noisy & 0.943 & 0.995 & 0.93 & 32.9\\
+      NLM   & 0.949 & \textbf{0.967} & 0.73 & \textbf{36.3}\\
+      TV    & 0.961 & 0.944 & 0.80 & 35.4\\
+      TGV   & \textbf{0.964} & 0.962 & \textbf{0.93} & 35.8\\
+      \bottomrule
+    \end{tabular}
+  \end{column}
+  \begin{column}{0.46\textwidth}
+    \begin{itemize}\footnotesize
+      \item TGV $\ge$ TV on Dice, contrast, small-lesion detection ($\sim$2$\times$ runtime)
+      \item NLM: best PSNR, but loses small lesions
+      \item Small $\alpha_0/\alpha_1$ keeps $R\approx0.97$
+      \item Dice gaps are only 0.01--0.02
+    \end{itemize}
+  \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------- 10
+\begin{frame}{Conclusions and limitations}
+  \textbf{Findings}
+  \begin{itemize}
+    \item Own TV and TGV solvers verified against scikit-image and adjoint tests
+    \item TGV $>$ TV in PSNR, staircasing (smooth ramp) and lesion contrast; costs about 2$\times$ the time
+    \item NLM is a strong baseline; contour quality does not track PSNR
+    \item For lesions, TGV with a small $\alpha_0/\alpha_1$ retained small lesions best
+  \end{itemize}
+  \textbf{Limitations}
+  \begin{itemize}
+    \item Oracle (PSNR) tuning; TV $\lambda$ sits at the grid edge for lesions
+    \item Lesion mask is a proxy (periventricular lesions largely missed); 4 slices, one noise draw
+  \end{itemize}
+  \textbf{New in this work vs.\ literature:} geometry metrics (contour F1/Chamfer, thin lines, staircasing), TGV ratio sensitivity, lesion-preservation study.
+  \vfill
+  {\footnotesize Individual project: all implementation and experiments by the author.}
+\end{frame}
+
+\end{document}

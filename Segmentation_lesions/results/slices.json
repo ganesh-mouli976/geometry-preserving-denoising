@@ -1,0 +1,22 @@
+{
+ "slices": [
+  101,
+  96,
+  106,
+  69
+ ],
+ "large": [
+  101,
+  96,
+  106
+ ],
+ "small": 69,
+ "lesion_pixels": {
+  "101": 309,
+  "96": 187,
+  "106": 139,
+  "69": 19
+ },
+ "mask_type": "proxy mask from clean image",
+ "scale": 5271.518230438232
+}

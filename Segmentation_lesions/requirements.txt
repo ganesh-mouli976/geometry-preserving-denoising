@@ -1,0 +1,3 @@
+# same environment as the parent project, plus tabulate (pandas -> markdown tables)
+-r ../requirements.txt
+tabulate

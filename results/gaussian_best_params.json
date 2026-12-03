@@ -1,0 +1,118 @@
+{
+ "0.02": {
+  "Mean": {
+   "size": 3
+  },
+  "Gaussian": {
+   "sigma": 0.5
+  },
+  "Median": {
+   "size": 3
+  },
+  "Bilateral": {
+   "sigma_color": 0.02,
+   "sigma_spatial": 4
+  },
+  "NLM": {
+   "h": 1.0
+  },
+  "Perona-Malik": {
+   "kappa": 0.02,
+   "n_iter": 10
+  },
+  "TV": {
+   "lam": 0.015
+  },
+  "TGV": {
+   "alpha1": 0.03,
+   "alpha0": 0.0075
+  }
+ },
+ "0.05": {
+  "Mean": {
+   "size": 3
+  },
+  "Gaussian": {
+   "sigma": 0.8
+  },
+  "Median": {
+   "size": 3
+  },
+  "Bilateral": {
+   "sigma_color": 0.05,
+   "sigma_spatial": 1.5
+  },
+  "NLM": {
+   "h": 0.8
+  },
+  "Perona-Malik": {
+   "kappa": 0.05,
+   "n_iter": 10
+  },
+  "TV": {
+   "lam": 0.037500000000000006
+  },
+  "TGV": {
+   "alpha1": 0.05,
+   "alpha0": 0.025
+  }
+ },
+ "0.1": {
+  "Mean": {
+   "size": 3
+  },
+  "Gaussian": {
+   "sigma": 1.0
+  },
+  "Median": {
+   "size": 5
+  },
+  "Bilateral": {
+   "sigma_color": 0.1,
+   "sigma_spatial": 1.5
+  },
+  "NLM": {
+   "h": 0.6
+  },
+  "Perona-Malik": {
+   "kappa": 0.1,
+   "n_iter": 10
+  },
+  "TV": {
+   "lam": 0.07500000000000001
+  },
+  "TGV": {
+   "alpha1": 0.2,
+   "alpha0": 0.05
+  }
+ },
+ "0.15": {
+  "Mean": {
+   "size": 5
+  },
+  "Gaussian": {
+   "sigma": 1.5
+  },
+  "Median": {
+   "size": 5
+  },
+  "Bilateral": {
+   "sigma_color": 0.3,
+   "sigma_spatial": 1.5
+  },
+  "NLM": {
+   "h": 0.6
+  },
+  "Perona-Malik": {
+   "kappa": 0.1,
+   "n_iter": 10
+  },
+  "TV": {
+   "lam": 0.11249999999999999
+  },
+  "TGV": {
+   "alpha1": 0.22499999999999998,
+   "alpha0": 0.11249999999999999
+  }
+ }
+}
