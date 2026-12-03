@@ -1,0 +1,9 @@
+clean image, ROI=brain, tuning slices: Dice with per-slice oracle threshold = 0.036 (mean of slice Dice, mean threshold 0.531); with the fixed threshold 0.530: pooled Dice 0.031
+clean image, ROI=brain, evaluation slices: Dice with per-slice oracle threshold = 0.035 (mean of slice Dice, mean threshold 0.533); with the fixed threshold 0.530: pooled Dice 0.030
+clean image, ROI=wm, tuning slices: Dice with per-slice oracle threshold = 0.791 (mean of slice Dice, mean threshold 0.520); with the fixed threshold 0.515: pooled Dice 0.802
+clean image, ROI=wm, evaluation slices: Dice with per-slice oracle threshold = 0.786 (mean of slice Dice, mean threshold 0.519); with the fixed threshold 0.515: pooled Dice 0.796
+TV vs skimage denoise_tv_chambolle, lambda=0.03: max |diff| = 1.90e-04  OK
+TV vs skimage denoise_tv_chambolle, lambda=0.06: max |diff| = 2.16e-04  OK
+TV vs skimage denoise_tv_chambolle, lambda=0.1: max |diff| = 7.79e-04  OK
+two runs of the same (level, seed, slice) task give identical arrays, and they equal the stored evaluation rows  OK
+tuning slices (27) and evaluation slices (27) are disjoint; tuning seeds [100, 101] and evaluation seeds 0-9 are disjoint; eval_slice.csv contains only evaluation slices  OK

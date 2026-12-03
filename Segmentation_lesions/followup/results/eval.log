@@ -1,0 +1,10 @@
+== stage eval
+ level 3%: 270 tasks x 26 configs
+   270 tasks in 301 s
+ level 9%: 270 tasks x 26 configs
+   270 tasks in 261 s
+ level 15%: 270 tasks x 26 configs
+   270 tasks in 325 s
+ level 20%: 270 tasks x 26 configs
+   270 tasks in 304 s
+eval done: 168480 274560

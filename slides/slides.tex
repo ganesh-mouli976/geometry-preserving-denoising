@@ -194,31 +194,38 @@
 % ---------------------------------------------------------------- 9
 \begin{frame}{Extension: MS lesions on T2 (ground-truth labels)}
   \centering
-  \includegraphics[height=0.34\textheight]{selected_slices_mask.png}
-  \par {\footnotesize BrainWeb lesion labels (3512 voxels, 59 lesions); 4 slices, 24 lesions (12 small). One threshold chosen on the clean image; its Dice ceiling is 0.78.\par}
+  {\footnotesize BrainWeb lesion labels (59 lesions); 27 evaluation slices, 44 lesions (28 small, $<$20 voxels). Synthetic Rician noise, 10 seeds; one threshold fixed on the clean image; parameters tuned for Dice on separate slices and seeds.\par}
   \vspace{3pt}
   \begin{columns}[T]
-  \begin{column}{0.52\textwidth}
-    {\scriptsize 9\,\% noise, bias-corrected, mean of 4 slices\par}
-    \begin{tabular}{lcccc}
+  \begin{column}{0.56\textwidth}
+    {\scriptsize mean over 10 seeds; Dice and small-lesion detection at the fixed threshold; $R$: PSNR-tuned\par}
+    \begin{tabular}{llcccc}
       \toprule
-      & Dice & Contrast R & Small det. & PSNR\\
+      Noise & & Dice & Small det. & $R$ & PSNR\\
       \midrule
-      Noisy & 0.810 & 1.005 & 0.67 & 32.9\\
-      NLM   & 0.806 & 0.999 & 0.58 & \textbf{36.3}\\
-      TV    & 0.804 & 0.959 & 0.50 & 35.3\\
-      TGV   & 0.799 & 0.968 & 0.50 & 35.7\\
+      9\,\%  & Noisy & 0.743 & \textbf{0.67} & 1.00 & 32.9\\
+             & NLM   & 0.743 & 0.65 & 0.95 & \textbf{36.1}\\
+             & TV    & 0.744 & 0.56 & 0.92 & 35.2\\
+             & TGV   & 0.744 & 0.57 & 0.94 & 35.6\\
+      \midrule
+      20\,\% & Noisy & 0.714 & \textbf{0.68} & 1.01 & 25.8\\
+             & NLM   & 0.712 & 0.46 & 0.70 & \textbf{30.7}\\
+             & TV    & 0.720 & 0.47 & 0.84 & 29.4\\
+             & TGV   & 0.724 & 0.52 & 0.90 & 29.9\\
       \bottomrule
     \end{tabular}
   \end{column}
-  \begin{column}{0.46\textwidth}
+  \begin{column}{0.42\textwidth}
     \begin{itemize}\footnotesize
-      \item No denoiser improves Dice or detection over the noisy image; differences are $\le$ 1--2 lesions
-      \item PSNR-tuned TV / TGV lose 3--4\,\% of lesion contrast; NLM loses none
-      \item Strong smoothing ($2\sigma$): TGV with $\alpha_0/\alpha_1=0.1$ keeps $R=0.975$, TV only 0.84
+      \item Neither TV nor TGV preserves small lesions better than the noisy image at any noise level (3--20\,\%); the loss is significant
+      \item TV $\approx$ TGV on Dice and detection (not distinguishable); TGV keeps more contrast ($R$ +0.01 to +0.06, significant)
+      \item vs.\ NLM: NLM better at 3--9\,\%, tie at 15\,\%, TGV ahead only at 20\,\%
+      \item Dice gains over noisy $\le$ 0.014, only at 15--20\,\%
     \end{itemize}
   \end{column}
   \end{columns}
+  \vspace{2pt}
+  {\scriptsize Detection partly rewards noise (noisy 0.67 vs clean 0.64 small-lesion detection); paired bootstrap CIs, no multiplicity correction.\par}
 \end{frame}
 
 % ---------------------------------------------------------------- 10
@@ -228,12 +235,12 @@
     \item Own TV and TGV solvers verified against scikit-image and adjoint tests
     \item TGV $>$ TV in PSNR and staircasing (smooth ramp), slightly higher lesion contrast; about 2$\times$ the time
     \item NLM is a strong baseline; contour quality does not track PSNR
-    \item Lesions: at PSNR-tuned settings TV $\approx$ TGV, and neither beats the noisy image on Dice; small $\alpha_0/\alpha_1$ lets TGV smooth strongly without losing contrast
+    \item Lesions (10 noise seeds, 44 lesions): TV and TGV do not preserve small lesions better than the noisy image; TV $\approx$ TGV on Dice and detection, TGV keeps more contrast
   \end{itemize}
   \textbf{Limitations}
   \begin{itemize}
     \item Oracle (PSNR) tuning; TV $\lambda$ sits at the grid edge for lesions
-    \item Lesion study: 4 slices, 24 lesions (12 small), one noise draw, threshold segmentation; differences of 1--2 lesions are ties
+    \item Lesion study: synthetic noise (calibrated to BrainWeb), 44 lesions (28 small) in one volume, threshold segmentation; no multiplicity correction
   \end{itemize}
   \textbf{New in this work vs.\ literature:} geometry metrics (contour F1/Chamfer, thin lines, staircasing), TGV ratio sensitivity, lesion-preservation study.
   \vfill

@@ -31,6 +31,8 @@ The raw `.mnc.gz` files are not tracked in git (download from BrainWeb, see the 
 
 Many lesions are periventricular, so a large part of the lesion boundary borders CSF.
 
+> Follow-up with synthetic noise, 10 seeds, 54 slices, a tuning / evaluation split, three threshold protocols and bootstrap statistics: see [`followup/README.md`](followup/README.md). It also corrects the use of the word "ceiling" in this first experiment.
+
 ## Slices
 
 Chosen from the true mask, same indices for every noise level and method: **101, 96, 106** (largest lesion pixel counts
@@ -59,7 +61,7 @@ Whole slice: MSE, PSNR, SSIM, runtime. Lesion specific:
 - **Segmentation.** One fixed rule for every image: `u > T`. **T = 0.520 (2741 raw) was chosen once on the clean volume**
   as the value that maximises the Dice of `clean > T` against the true mask inside white matter + lesion labels. This
   Dice is only **0.783** over the whole volume (clean slices: 0.869 / 0.826 / 0.779 / 0.818), because lesion voxels at the
-  rim are partial-volume and a threshold cannot reproduce the crisp labels. That number is the ceiling for any restored image.
+  rim are partial-volume and a threshold cannot reproduce the crisp labels. It is the pooled Dice of the clean image over the whole volume, not an upper bound for the slices used here: on the four lesion-rich slices the clean image scores 0.82 (macro) and the oracle threshold gives more. See `followup/README.md`, Task 0.
 - **Dice** (zone = white matter + lesion labels, so false alarms in white matter count) and `Dice_near` (zone = lesions
   dilated by 3 voxels, CSF removed; more forgiving) and **boundary F1** (2 px tolerance) of the segmentation against the true mask;
 - **Contrast retention** R = (mean lesion - mean surround) / (clean mean lesion - clean mean surround), surround = ring
@@ -90,7 +92,7 @@ What the data show:
 - **Whole-slice quality.** NLM is best in PSNR / SSIM at 7 and 9 %; TGV is next, then TV (0.4 dB behind TGV at 9 %).
   All of NLM, TV, TGV, bilateral raise PSNR above the noisy image by 1-3.5 dB at 7-9 %; at 1 % only TGV does.
 - **Lesion extent (Dice) is not improved by any denoiser.** At every noise level the noisy image, NLM, TV, TGV, median and
-  Perona-Malik are within about 0.015 of each other and of the clean-image ceiling (0.82); only the mean filter is clearly worse (0.775).
+  Perona-Malik are within about 0.015 of each other and of the clean image at the same threshold (0.82 on these four slices); only the mean filter is clearly worse (0.775).
   I would not rank TV against TGV on Dice (0.804 vs 0.799 at 9 %): the gap is smaller than the slice-to-slice spread.
 - **Contrast retention.** The noisy image keeps R ~ 1 (noise is zero-mean over a lesion), and so do NLM and bilateral. TV
   and TGV lose 3-4 % of the lesion contrast at the PSNR-optimal setting (R 0.959 / 0.968 at 9 %; 0.967 / 0.979 at 7 %), Gaussian 7 %,
@@ -122,8 +124,8 @@ The clearest TGV advantage is in the sweep: with a small alpha0 / alpha1 it can 
   A single noise realization per level (the BrainWeb files), so no confidence intervals are given and the small differences between
   TV, TGV, NLM and the noisy image should be treated as ties.
 - **Threshold segmentation.** One global threshold (T = 0.52) inside white matter + lesion labels. The zone is taken from the true labels,
-  so false alarms in grey matter and CSF are not penalised. The clean-image ceiling (Dice 0.78 over the volume, detection 0.83) shows
-  that part of the error comes from the segmentation rule, not from the denoising.
+  so false alarms in grey matter and CSF are not penalised. The clean image at the same threshold (Dice 0.78 over the whole volume, 0.82 on these slices, detection 0.83) shows
+  that part of the error comes from the segmentation rule, not from the denoising (this is a reference value, not an upper bound; see `followup/README.md`).
 - **Periventricular lesions.** Most lesions touch the ventricles, where CSF is as bright as the lesions in T2; contrast retention uses a
   grey / white matter surround, so the CSF side of a lesion does not enter R.
 - **Oracle-PSNR tuning**, as in the healthy experiments: the selected parameters use the clean image and favour PSNR, not lesions.
@@ -155,7 +157,7 @@ files); `SEED` is set for completeness.
 
 ## Sanity checks (`results/sanity_checks.txt`)
 
-- a mask scored against itself gives Dice 1; the clean image at the fixed threshold gives R = 1 and its own ceiling Dice / detection;
+- a mask scored against itself gives Dice 1; the clean image at the fixed threshold gives R = 1 and its own reference Dice / detection (the sanity_checks.txt of this first run calls that value a "ceiling"; it is not one, see `followup/README.md`);
 - my TV matches `skimage.restoration.denoise_tv_chambolle` (max difference < 5e-4 at lambda = 0.03, 0.06, 0.1);
 - every lesion is brighter than its grey / white matter surround (min contrast 0.18-0.30 in normalised units per slice);
 - all volumes are 181 x 217 x 181 and share one affine with the label volume.

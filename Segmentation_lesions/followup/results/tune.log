@@ -1,0 +1,122 @@
+== stage tune
+   54 tasks in 0 s
+   Gaussian 3%: round 0, ranges {'s': [0, 8]}, widen {'s': {'low'}}
+   54 tasks in 0 s
+   Gaussian 3%: round 1, ranges {'s': [-2, 8]}, widen {}
+== tuned Gaussian at 3%: psnr: {'s': 0.282842712474619}, dice: {'s': 0.282842712474619}, dicefix: {'s': 0.4}, contrast: {'s': 0.282842712474619}  (1 s)
+   54 tasks in 2 s
+   NLM 3%: round 0, ranges {'h': [0, 9]}, widen {'h': {'low'}}
+   54 tasks in 1 s
+   NLM 3%: round 1, ranges {'h': [-3, 9]}, widen {'h': {'low'}}
+   54 tasks in 0 s
+   NLM 3%: round 2, ranges {'h': [-4, 9]}, widen {}
+== tuned NLM at 3%: psnr: {'h': 0.7071067811865477}, dice: {'h': 2.000000000000001}, dicefix: {'h': 0.062499999999999986}, contrast: {'h': 0.062499999999999986}  (3 s)
+   54 tasks in 12 s
+   Bilateral 3%: round 0, ranges {'c': [0, 5], 'sp': [0, 4]}, widen {'sp': {'high'}}
+   54 tasks in 30 s
+   Bilateral 3%: round 1, ranges {'c': [0, 5], 'sp': [0, 6]}, widen {}
+== tuned Bilateral at 3%: psnr: {'c': 1.0, 'sp': 5.656854249492382}, dice: {'c': 8.0, 'sp': 8.000000000000004}, dicefix: {'c': 2.0, 'sp': 1.4142135623730951}, contrast: {'c': 1.0, 'sp': 5.656854249492382}  (42 s)
+   54 tasks in 7 s
+   Perona-Malik 3%: round 0, ranges {'c': [0, 4], 'n': [0, 4]}, widen {'c': {'low'}, 'n': {'low', 'high'}}
+   54 tasks in 73 s
+   Perona-Malik 3%: round 1, ranges {'c': [-2, 4], 'n': [-2, 7]}, widen {'c': {'high'}}
+   54 tasks in 23 s
+   Perona-Malik 3%: round 2, ranges {'c': [-2, 6], 'n': [-2, 7]}, widen {}
+== tuned Perona-Malik at 3%: psnr: {'c': 2.0, 'n': 2.0}, dice: {'c': 0.5, 'n': 320.0}, dicefix: {'c': 16.0, 'n': 1.0}, contrast: {'c': 0.5, 'n': 5.0}  (103 s)
+   54 tasks in 44 s
+   TV 3%: round 0, ranges {'c': [0, 12]}, widen {'c': {'low'}}
+   54 tasks in 1 s
+   TV 3%: round 1, ranges {'c': [-3, 12]}, widen {}
+== tuned TV at 3%: psnr: {'c': 0.35355339059327384}, dice: {'c': 0.7071067811865478}, dicefix: {'c': 0.7071067811865478}, contrast: {'c': 0.125}  (45 s)
+   54 tasks in 779 s
+   TGV 3%: round 0, ranges {'c': [0, 6], 'r': [0, 7]}, widen {'r': {'low'}}
+   54 tasks in 377 s
+   TGV 3%: round 1, ranges {'c': [0, 6], 'r': [-3, 7]}, widen {}
+== tuned TGV at 3%: psnr: {'c': 2.0, 'r': 0.0625}, dice: {'c': 4.0, 'r': 0.25}, dicefix: {'c': 0.5, 'r': 2.0}, contrast: {'c': 0.5, 'r': 0.125}  (1156 s)
+   54 tasks in 0 s
+   Gaussian 9%: round 0, ranges {'s': [0, 8]}, widen {'s': {'low'}}
+   54 tasks in 0 s
+   Gaussian 9%: round 1, ranges {'s': [-2, 8]}, widen {}
+== tuned Gaussian at 9%: psnr: {'s': 0.4}, dice: {'s': 0.5656854249492381}, dicefix: {'s': 0.4}, contrast: {'s': 0.4}  (1 s)
+   54 tasks in 2 s
+   NLM 9%: round 0, ranges {'h': [0, 9]}, widen {'h': {'low'}}
+   54 tasks in 1 s
+   NLM 9%: round 1, ranges {'h': [-3, 9]}, widen {}
+== tuned NLM at 9%: psnr: {'h': 1.0000000000000002}, dice: {'h': 1.0000000000000002}, dicefix: {'h': 0.7071067811865477}, contrast: {'h': 0.17677669529663687}  (3 s)
+   54 tasks in 11 s
+   Bilateral 9%: round 0, ranges {'c': [0, 5], 'sp': [0, 4]}, widen {'sp': {'high'}, 'c': {'low'}}
+   54 tasks in 41 s
+   Bilateral 9%: round 1, ranges {'c': [-2, 5], 'sp': [0, 6]}, widen {}
+== tuned Bilateral at 9%: psnr: {'c': 1.0, 'sp': 5.656854249492382}, dice: {'c': 2.0, 'sp': 5.656854249492382}, dicefix: {'c': 1.0, 'sp': 8.000000000000004}, contrast: {'c': 1.0, 'sp': 5.656854249492382}  (52 s)
+   54 tasks in 7 s
+   Perona-Malik 9%: round 0, ranges {'c': [0, 4], 'n': [0, 4]}, widen {'c': {'low'}, 'n': {'low'}}
+   54 tasks in 3 s
+   Perona-Malik 9%: round 1, ranges {'c': [-2, 4], 'n': [-2, 4]}, widen {}
+== tuned Perona-Malik at 9%: psnr: {'c': 2.0, 'n': 2.0}, dice: {'c': 0.5, 'n': 40.0}, dicefix: {'c': 4.0, 'n': 2.0}, contrast: {'c': 0.5, 'n': 5.0}  (10 s)
+   54 tasks in 50 s
+   TV 9%: round 0, ranges {'c': [0, 12]}, widen {}
+== tuned TV at 9%: psnr: {'c': 0.5000000000000001}, dice: {'c': 1.0000000000000004}, dicefix: {'c': 0.5000000000000001}, contrast: {'c': 0.1767766952966369}  (50 s)
+   54 tasks in 852 s
+   TGV 9%: round 0, ranges {'c': [0, 6], 'r': [0, 7]}, widen {}
+== tuned TGV at 9%: psnr: {'c': 1.0, 'r': 0.25}, dice: {'c': 4.0, 'r': 0.125}, dicefix: {'c': 0.5, 'r': 4.0}, contrast: {'c': 0.5, 'r': 0.25}  (852 s)
+   54 tasks in 0 s
+   Gaussian 15%: round 0, ranges {'s': [0, 8]}, widen {'s': {'low'}}
+   54 tasks in 0 s
+   Gaussian 15%: round 1, ranges {'s': [-2, 8]}, widen {}
+== tuned Gaussian at 15%: psnr: {'s': 0.4}, dice: {'s': 1.1313708498984762}, dicefix: {'s': 0.5656854249492381}, contrast: {'s': 0.4}  (0 s)
+   54 tasks in 2 s
+   NLM 15%: round 0, ranges {'h': [0, 9]}, widen {'h': {'low'}}
+   54 tasks in 1 s
+   NLM 15%: round 1, ranges {'h': [-3, 9]}, widen {'h': {'low'}}
+   54 tasks in 0 s
+   NLM 15%: round 2, ranges {'h': [-4, 9]}, widen {}
+== tuned NLM at 15%: psnr: {'h': 1.0000000000000002}, dice: {'h': 0.7071067811865477}, dicefix: {'h': 0.7071067811865477}, contrast: {'h': 0.062499999999999986}  (3 s)
+   54 tasks in 11 s
+   Bilateral 15%: round 0, ranges {'c': [0, 5], 'sp': [0, 4]}, widen {'sp': {'low', 'high'}, 'c': {'low'}}
+   54 tasks in 42 s
+   Bilateral 15%: round 1, ranges {'c': [-2, 5], 'sp': [-2, 6]}, widen {}
+== tuned Bilateral at 15%: psnr: {'c': 1.0, 'sp': 2.8284271247461907}, dice: {'c': 2.0, 'sp': 5.656854249492382}, dicefix: {'c': 1.0, 'sp': 8.000000000000004}, contrast: {'c': 1.0, 'sp': 8.000000000000004}  (54 s)
+   54 tasks in 7 s
+   Perona-Malik 15%: round 0, ranges {'c': [0, 4], 'n': [0, 4]}, widen {'c': {'low'}, 'n': {'low'}}
+   54 tasks in 3 s
+   Perona-Malik 15%: round 1, ranges {'c': [-2, 4], 'n': [-2, 4]}, widen {'n': {'high'}}
+   54 tasks in 69 s
+   Perona-Malik 15%: round 2, ranges {'c': [-2, 4], 'n': [-2, 7]}, widen {}
+== tuned Perona-Malik at 15%: psnr: {'c': 1.0, 'n': 5.0}, dice: {'c': 0.25, 'n': 80.0}, dicefix: {'c': 4.0, 'n': 1.0}, contrast: {'c': 0.5, 'n': 5.0}  (79 s)
+   54 tasks in 54 s
+   TV 15%: round 0, ranges {'c': [0, 12]}, widen {}
+== tuned TV at 15%: psnr: {'c': 0.5000000000000001}, dice: {'c': 1.0000000000000004}, dicefix: {'c': 0.5000000000000001}, contrast: {'c': 0.1767766952966369}  (54 s)
+   54 tasks in 886 s
+   TGV 15%: round 0, ranges {'c': [0, 6], 'r': [0, 7]}, widen {}
+== tuned TGV at 15%: psnr: {'c': 1.0, 'r': 0.25}, dice: {'c': 1.0, 'r': 4.0}, dicefix: {'c': 0.5, 'r': 1.0}, contrast: {'c': 0.5, 'r': 0.25}  (886 s)
+   54 tasks in 0 s
+   Gaussian 20%: round 0, ranges {'s': [0, 8]}, widen {'s': {'low'}}
+   54 tasks in 0 s
+   Gaussian 20%: round 1, ranges {'s': [-2, 8]}, widen {}
+== tuned Gaussian at 20%: psnr: {'s': 0.5656854249492381}, dice: {'s': 1.1313708498984762}, dicefix: {'s': 0.5656854249492381}, contrast: {'s': 0.4}  (0 s)
+   54 tasks in 2 s
+   NLM 20%: round 0, ranges {'h': [0, 9]}, widen {'h': {'low'}}
+   54 tasks in 1 s
+   NLM 20%: round 1, ranges {'h': [-3, 9]}, widen {'h': {'low'}}
+   54 tasks in 0 s
+   NLM 20%: round 2, ranges {'h': [-4, 9]}, widen {}
+== tuned NLM at 20%: psnr: {'h': 1.0000000000000002}, dice: {'h': 0.5000000000000001}, dicefix: {'h': 0.7071067811865477}, contrast: {'h': 0.062499999999999986}  (3 s)
+   54 tasks in 11 s
+   Bilateral 20%: round 0, ranges {'c': [0, 5], 'sp': [0, 4]}, widen {'sp': {'low'}, 'c': {'low'}}
+   54 tasks in 5 s
+   Bilateral 20%: round 1, ranges {'c': [-2, 5], 'sp': [-2, 4]}, widen {}
+== tuned Bilateral at 20%: psnr: {'c': 1.0, 'sp': 1.0}, dice: {'c': 2.0, 'sp': 1.0}, dicefix: {'c': 0.5, 'sp': 2.0000000000000004}, contrast: {'c': 0.5, 'sp': 1.0}  (16 s)
+   54 tasks in 7 s
+   Perona-Malik 20%: round 0, ranges {'c': [0, 4], 'n': [0, 4]}, widen {'c': {'low'}, 'n': {'low'}}
+   54 tasks in 3 s
+   Perona-Malik 20%: round 1, ranges {'c': [-2, 4], 'n': [-2, 4]}, widen {'n': {'high'}}
+   54 tasks in 69 s
+   Perona-Malik 20%: round 2, ranges {'c': [-2, 4], 'n': [-2, 7]}, widen {}
+== tuned Perona-Malik at 20%: psnr: {'c': 1.0, 'n': 5.0}, dice: {'c': 0.25, 'n': 80.0}, dicefix: {'c': 4.0, 'n': 1.0}, contrast: {'c': 0.25, 'n': 20.0}  (79 s)
+   54 tasks in 56 s
+   TV 20%: round 0, ranges {'c': [0, 12]}, widen {}
+== tuned TV at 20%: psnr: {'c': 0.5000000000000001}, dice: {'c': 1.0000000000000004}, dicefix: {'c': 0.5000000000000001}, contrast: {'c': 0.1767766952966369}  (56 s)
+   54 tasks in 907 s
+   TGV 20%: round 0, ranges {'c': [0, 6], 'r': [0, 7]}, widen {}
+== tuned TGV at 20%: psnr: {'c': 1.0, 'r': 0.25}, dice: {'c': 4.0, 'r': 0.125}, dicefix: {'c': 0.5, 'r': 0.5}, contrast: {'c': 0.25, 'r': 0.5}  (907 s)
+tuning done
