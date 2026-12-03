@@ -53,7 +53,7 @@ Seeds are fixed (`utils.SEED`), so the tables are reproducible.
 Dice, contrast retention, detection by lesion size and contour displacement, and runs sensitivity sweeps. Run
 `python code/run_all.py` from that folder (about 6 minutes); see its README for results and limitations.
 
-A follow-up experiment is in `Segmentation_lesions/followup/` (own README): synthetic Rician noise at 3 / 9 / 15 / 20 %
+A follow-up experiment is in `Segmentation_lesions/followup/` : synthetic Rician noise at 3 / 9 / 15 / 20 %
 over 10 seeds, tuning and evaluation on separate slices, three threshold protocols, Dice-, PSNR- and contrast-tuned
 parameters, and paired bootstrap confidence intervals. It tests whether TV / TGV preserve small lesions better than NLM
 or the noisy image (they do not). Run `python code/run_followup.py` from that folder; see its README for details.
