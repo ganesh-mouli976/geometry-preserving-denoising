@@ -48,10 +48,10 @@ Seeds are fixed (`utils.SEED`), so the tables are reproducible.
 ## MS-lesion extension
 
 `Segmentation_lesions/` applies the same methods and protocol to BrainWeb T2 volumes with simulated MS lesions
-(`brainweb_msl_{0,1,3,7,9}.mnc.gz`, same download page, custom MS-lesion simulation; not tracked). It measures lesion
-Dice, contrast retention, detection by lesion size and contour displacement. The lesion mask is a **proxy built from
-the clean image**, not a ground-truth label; see its README for the limitations. Run `python code/run_all.py` from that
-folder (about 6 minutes).
+(`brainweb_msl_{0,1,3,7,9}.mnc.gz`) and scores them against the simulator's true lesion labels
+(`phantom_1.0mm_msles2_crisp.mnc.gz`, label 10; same download page, custom MS-lesion simulation; not tracked). It measures lesion
+Dice, contrast retention, detection by lesion size and contour displacement, and runs sensitivity sweeps. Run
+`python code/run_all.py` from that folder (about 6 minutes); see its README for results and limitations.
 
 ## What is implemented and what is borrowed
 

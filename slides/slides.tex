@@ -192,10 +192,10 @@
 \end{frame}
 
 % ---------------------------------------------------------------- 9
-\begin{frame}{Extension: MS lesions on T2 (proxy mask)}
+\begin{frame}{Extension: MS lesions on T2 (ground-truth labels)}
   \centering
-  \includegraphics[height=0.36\textheight]{selected_slices_mask.png}
-  \par {\footnotesize 4 slices (3 largest-lesion + 1 small-lesion), 33 lesions. \textbf{Mask is a proxy from the clean image}; no BrainWeb lesion labels were available.\par}
+  \includegraphics[height=0.34\textheight]{selected_slices_mask.png}
+  \par {\footnotesize BrainWeb lesion labels (3512 voxels, 59 lesions); 4 slices, 24 lesions (12 small). One threshold chosen on the clean image; its Dice ceiling is 0.78.\par}
   \vspace{3pt}
   \begin{columns}[T]
   \begin{column}{0.52\textwidth}
@@ -204,19 +204,18 @@
       \toprule
       & Dice & Contrast R & Small det. & PSNR\\
       \midrule
-      Noisy & 0.943 & 0.995 & 0.93 & 32.9\\
-      NLM   & 0.949 & \textbf{0.967} & 0.73 & \textbf{36.3}\\
-      TV    & 0.961 & 0.944 & 0.80 & 35.4\\
-      TGV   & \textbf{0.964} & 0.962 & \textbf{0.93} & 35.8\\
+      Noisy & 0.810 & 1.005 & 0.67 & 32.9\\
+      NLM   & 0.806 & 0.999 & 0.58 & \textbf{36.3}\\
+      TV    & 0.804 & 0.959 & 0.50 & 35.3\\
+      TGV   & 0.799 & 0.968 & 0.50 & 35.7\\
       \bottomrule
     \end{tabular}
   \end{column}
   \begin{column}{0.46\textwidth}
     \begin{itemize}\footnotesize
-      \item TGV $\ge$ TV on Dice, contrast, small-lesion detection ($\sim$2$\times$ runtime)
-      \item NLM: best PSNR, but loses small lesions
-      \item Small $\alpha_0/\alpha_1$ keeps $R\approx0.97$
-      \item Dice gaps are only 0.01--0.02
+      \item No denoiser improves Dice or detection over the noisy image; differences are $\le$ 1--2 lesions
+      \item PSNR-tuned TV / TGV lose 3--4\,\% of lesion contrast; NLM loses none
+      \item Strong smoothing ($2\sigma$): TGV with $\alpha_0/\alpha_1=0.1$ keeps $R=0.975$, TV only 0.84
     \end{itemize}
   \end{column}
   \end{columns}
@@ -227,14 +226,14 @@
   \textbf{Findings}
   \begin{itemize}
     \item Own TV and TGV solvers verified against scikit-image and adjoint tests
-    \item TGV $>$ TV in PSNR, staircasing (smooth ramp) and lesion contrast; costs about 2$\times$ the time
+    \item TGV $>$ TV in PSNR and staircasing (smooth ramp), slightly higher lesion contrast; about 2$\times$ the time
     \item NLM is a strong baseline; contour quality does not track PSNR
-    \item For lesions, TGV with a small $\alpha_0/\alpha_1$ retained small lesions best
+    \item Lesions: at PSNR-tuned settings TV $\approx$ TGV, and neither beats the noisy image on Dice; small $\alpha_0/\alpha_1$ lets TGV smooth strongly without losing contrast
   \end{itemize}
   \textbf{Limitations}
   \begin{itemize}
     \item Oracle (PSNR) tuning; TV $\lambda$ sits at the grid edge for lesions
-    \item Lesion mask is a proxy (periventricular lesions largely missed); 4 slices, one noise draw
+    \item Lesion study: 4 slices, 24 lesions (12 small), one noise draw, threshold segmentation; differences of 1--2 lesions are ties
   \end{itemize}
   \textbf{New in this work vs.\ literature:} geometry metrics (contour F1/Chamfer, thin lines, staircasing), TGV ratio sensitivity, lesion-preservation study.
   \vfill

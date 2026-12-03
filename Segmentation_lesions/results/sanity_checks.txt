@@ -1,12 +1,12 @@
-slice 101: Dice(clean, mask) = 1.000, contrast retention = 1.000, detection = 1.00  OK
-slice 96: Dice(clean, mask) = 1.000, contrast retention = 1.000, detection = 1.00  OK
-slice 106: Dice(clean, mask) = 1.000, contrast retention = 1.000, detection = 1.00  OK
-slice 69: Dice(clean, mask) = 1.000, contrast retention = 1.000, detection = 1.00  OK
+slice 101: Dice(mask, mask) = 1.000; clean image at the fixed threshold: Dice = 0.869 (ceiling for any restored image), R = 1.000, detection = 0.90  OK
+slice 96: Dice(mask, mask) = 1.000; clean image at the fixed threshold: Dice = 0.826 (ceiling for any restored image), R = 1.000, detection = 1.00  OK
+slice 106: Dice(mask, mask) = 1.000; clean image at the fixed threshold: Dice = 0.779 (ceiling for any restored image), R = 1.000, detection = 0.43  OK
+slice 80: Dice(mask, mask) = 1.000; clean image at the fixed threshold: Dice = 0.818 (ceiling for any restored image), R = 1.000, detection = 1.00  OK
 TV vs skimage, lam=0.03: max |diff| = 4.61e-04  OK
 TV vs skimage, lam=0.06: max |diff| = 3.46e-04  OK
 TV vs skimage, lam=0.1: max |diff| = 4.64e-04  OK
-slice 101: 10 lesions, min lesion-surround contrast 0.17 (normalised units)  OK
-slice 96: 9 lesions, min lesion-surround contrast 0.15 (normalised units)  OK
-slice 106: 10 lesions, min lesion-surround contrast 0.19 (normalised units)  OK
-slice 69: 4 lesions, min lesion-surround contrast 0.15 (normalised units)  OK
+slice 101: 10 lesions, lesion-surround contrast min 0.22, median 0.32 (normalised units)  OK
+slice 96: 5 lesions, lesion-surround contrast min 0.26, median 0.34 (normalised units)  OK
+slice 106: 7 lesions, lesion-surround contrast min 0.18, median 0.26 (normalised units)  OK
+slice 80: 2 lesions, lesion-surround contrast min 0.30, median 0.32 (normalised units)  OK
 all volumes 181 x 217 x 181 (z, y, x)  OK

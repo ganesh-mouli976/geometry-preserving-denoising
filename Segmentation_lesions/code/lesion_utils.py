@@ -1,4 +1,5 @@
-"""Loading, proxy lesion mask, segmentation and lesion-specific metrics."""
+"""Loading, ground-truth lesion mask, segmentation and lesion-specific metrics."""
+import json
 import numpy as np
 import nibabel as nib
 from scipy import ndimage as ndi
@@ -27,46 +28,41 @@ def load_volume(level):
     return d / clean_scale()
 
 
-# ---------------------------------------------------------------- proxy mask
-def build_proxy_mask(clean):
-    """Proxy lesion mask from the clean 0% volume (no ground-truth labels available).
+# ---------------------------------------------------------------- ground truth
+def load_labels():
+    """BrainWeb discrete anatomical model of the moderate-MS phantom (labels 0-10, 10 = MS lesion)."""
+    return np.rint(np.asarray(nib.load(C.DATA_DIR / C.LABEL_FILE).dataobj)).astype(np.uint8)
 
-    1. brain = largest eroded component of the head, dilated back (removes scalp / neck)
-    2. candidate voxels: T_LO < u < T_HI inside the brain
-    3. keep candidates that sit in a white-matter rich neighbourhood (local WM fraction) and are
-       at least CSF_MARGIN voxels away from CSF cores (ventricle / sulcal partial volume)
-    4. 3D opening removes thin sheets (cortex / CSF partial volume), size filter removes specks
-    5. lesion-bearing zone = mask dilated by ZONE_DILATE; the mask is re-thresholded inside it
-       so that segment(clean) == mask exactly.
+
+def ground_truth(labels):
+    """Lesion mask and the regions used by the metrics, all from the label volume (noise independent).
+
+    mask      label == 10
+    zone      white matter + lesion: where the fixed threshold is applied (false alarms inside WM count)
+    zone_near lesions dilated by ZONE_DILATE, CSF removed (a more forgiving, lesion-neighbourhood Dice)
+    tissue    grey + white matter, where lesion surround rings are taken from
     """
-    m = ndi.binary_erosion(clean > 1000 / 5271.5, ST6, iterations=9)
-    lab, n = ndi.label(m)
-    sz = ndi.sum(m, lab, range(1, n + 1))
-    m = lab == (1 + np.argmax(sz))
-    brain = ndi.binary_erosion(ndi.binary_dilation(m, ST6, iterations=9), ST6, iterations=3)
+    mask = labels == C.LESION_LABEL
+    zone = (labels == 3) | mask
+    zone_near = ndi.binary_dilation(mask, ST6, iterations=C.ZONE_DILATE) & (labels != 1)
+    tissue = (labels == 2) | (labels == 3)
+    return dict(mask=mask, zone=zone, zone_near=zone_near, tissue=tissue)
 
-    wm = (np.abs(clean - C.WM_LEVEL) < C.WM_TOL).astype(float)
-    wf = ndi.uniform_filter(wm, size=C.WM_FRAC_SIZE)
-    roi_wide = brain & (wf > C.WM_FRAC_THR)
 
-    # partial-volume rim around CSF has lesion-like intensities, so keep a margin away from CSF cores
-    csf_near = ndi.binary_dilation(clean > C.CSF_CORE, ST6, iterations=C.CSF_MARGIN)
-    roi_wide = roi_wide & ~csf_near
-    cand = (clean > C.T_LO) & (clean < C.T_HI) & roi_wide
-    core = ndi.binary_opening(cand, ST6)
-    keep = ndi.binary_propagation(core, mask=cand, structure=ST6)
-    lab, n = ndi.label(keep, ST26)
-    sz = ndi.sum(keep, lab, range(1, n + 1))
-    keep = np.isin(lab, 1 + np.where(sz >= C.MIN_LESION_VOX)[0])
+def choose_threshold(clean, gt):
+    """ONE threshold, chosen on the clean volume only: maximises Dice(clean > T inside zone, mask)."""
+    grid = np.arange(0.30, 0.80, 0.005)
+    d = [dice((clean > t) & gt["zone"], gt["mask"]) for t in grid]
+    return float(grid[int(np.argmax(d))]), float(max(d))
 
-    zone = ndi.binary_dilation(keep, ST6, iterations=C.ZONE_DILATE) & brain
-    mask = (clean > C.T_LO) & (clean < C.T_HI) & zone
-    return dict(mask=mask, zone=zone, roi_wide=roi_wide, brain=brain)
+
+def threshold():
+    return json.load(open(C.RESULTS / "threshold.json"))["T"]
 
 
 def segment(u, zone2d):
-    """The one fixed segmentation: threshold chosen on the clean image, restricted to the zone."""
-    return (u > C.T_LO) & (u < C.T_HI) & zone2d
+    """The one fixed segmentation: u > T (T chosen once on the clean volume), restricted to a zone."""
+    return (u > threshold()) & zone2d
 
 
 # ---------------------------------------------------------------- slice selection
@@ -109,18 +105,18 @@ def size_bin(area):
 
 
 def ring_of(les, mask2d, valid):
+    """Surround of one lesion: dilation ring RING_IN..RING_OUT, outside all lesions, inside grey / white matter."""
     ring = ndi.binary_dilation(les, ST8, iterations=C.RING_OUT) & ~ndi.binary_dilation(les, ST8, iterations=C.RING_IN)
     return ring & ~ndi.binary_dilation(mask2d, ST8, iterations=1) & valid
 
 
-def slice_metrics(u, ref, mask2d, zone2d, roi_wide2d, brain2d):
+def slice_metrics(u, ref, mask2d, zone2d, zone_near2d, tissue2d):
     """Whole-slice and lesion metrics of one restored slice. Returns (slice_row, lesion_rows)."""
     row = dict(MSE=utils.mse(ref, u), PSNR=utils.psnr(ref, u), SSIM=utils.ssim(ref, u))
 
     seg = segment(u, zone2d)
-    row["Dice"] = dice(seg, mask2d)
-    seg_wide = (u > C.T_LO) & (u < C.T_HI) & roi_wide2d
-    row["Dice_wide"] = dice(seg_wide, mask2d)
+    row["Dice"] = dice(seg, mask2d)                                  # zone = WM + lesion
+    row["Dice_near"] = dice(segment(u, zone_near2d), mask2d)         # zone = lesion neighbourhood
 
     bs, bm = boundary(seg), boundary(mask2d)
     row["boundary_F1"] = utils.boundary_f1(bs, bm)
@@ -132,7 +128,7 @@ def slice_metrics(u, ref, mask2d, zone2d, roi_wide2d, brain2d):
     row["canny_chamfer"] = utils.chamfer(e_pred, e_ref)
 
     lab, n = lesion_list(mask2d)
-    valid = brain2d & (np.abs(ref - C.WM_LEVEL) < 2 * C.WM_TOL)
+    valid = tissue2d
     rows = []
     for i in range(1, n + 1):
         les = lab == i
@@ -141,7 +137,8 @@ def slice_metrics(u, ref, mask2d, zone2d, roi_wide2d, brain2d):
         r = np.nan
         if ring.sum() >= 4:
             den = ref[les].mean() - ref[ring].mean()
-            r = (u[les].mean() - u[ring].mean()) / den
+            if den > C.MIN_CONTRAST:
+                r = (u[les].mean() - u[ring].mean()) / den
         rows.append(dict(lesion=i, area=area, size_bin=size_bin(area), R=r,
                          covered=float(seg[les].mean()), detected=bool(seg[les].mean() >= C.DETECT_FRAC)))
     row["R"] = float(np.nanmean([x["R"] for x in rows])) if rows else np.nan

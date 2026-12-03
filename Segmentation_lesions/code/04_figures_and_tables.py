@@ -22,7 +22,7 @@ cols = dict(zip(order, plt.rcParams["axes.prop_cycle"].by_key()["color"] + ["k"]
 VAR = "biascorr"          # main variant in figures; raw is in the tables
 
 # ---------------------------------------------------------------- tables
-metrics = ["PSNR", "SSIM", "Dice", "Dice_wide", "boundary_F1", "displacement", "canny_F1", "canny_chamfer", "R", "detect_rate"]
+metrics = ["PSNR", "SSIM", "Dice", "Dice_near", "boundary_F1", "displacement", "canny_F1", "canny_chamfer", "R", "detect_rate"]
 mean = sm.groupby(["variant", "level", "method"])[metrics].mean().reset_index()
 mean["runtime_s"] = mean["method"].map(rt)
 mean.to_csv(C.RESULTS / "summary_by_level.csv", index=False)
@@ -57,7 +57,7 @@ for a, (k, lab) in zip(ax.ravel(), panels):
                ls="--" if m == "Noisy" else "-")
     a.set_xlabel("BrainWeb noise (%)"); a.set_ylabel(lab); a.grid(alpha=0.3); a.set_xticks(C.NOISE_LEVELS)
 ax[0, 0].legend(fontsize=7)
-fig.suptitle("MS-lesion slices, bias-corrected input, mean over 4 slices, proxy mask from clean image", fontsize=10)
+fig.suptitle("MS-lesion slices, bias-corrected input, mean over 4 slices, ground-truth lesion mask", fontsize=10)
 plt.tight_layout()
 fig.savefig(C.FIGS / "metrics_vs_noise.png", dpi=200)
 
@@ -154,7 +154,7 @@ for a, (name, img) in zip(ax.ravel(), panels_):
     a.set_title(name, fontsize=9); a.axis("off")
 for a in ax.ravel()[len(panels_):]:
     a.axis("off")
-fig.suptitle(f"small lesion ({area} px), slice {k}, {LEV}% noise. red: proxy mask, cyan dashed: segmentation of the restored image", fontsize=9)
+fig.suptitle(f"small lesion ({area} px), slice {k}, {LEV}% noise. red: ground truth, cyan dashed: segmentation of the restored image", fontsize=9)
 plt.tight_layout()
 fig.savefig(C.FIGS / "zoom_small_lesion.png", dpi=200)
 
@@ -167,7 +167,7 @@ show_m = ["Noisy", "Gaussian", "NLM", "TV", "TGV"]
 fig, ax = plt.subplots(3, len(show_m) + 1, figsize=(2.9 * (len(show_m) + 1), 8.6))
 ref = ctx[k]["ref"]
 ax[0, 0].imshow(ref[sl], cmap="gray", vmin=0, vmax=0.9); ax[0, 0].set_title("clean", fontsize=9)
-ax[1, 0].axis("off"); ax[2, 0].imshow(ctx[k]["mask"][sl], cmap="gray"); ax[2, 0].set_title("proxy mask", fontsize=9)
+ax[1, 0].axis("off"); ax[2, 0].imshow(ctx[k]["mask"][sl], cmap="gray"); ax[2, 0].set_title("ground-truth mask", fontsize=9)
 for j, m in enumerate(show_m, 1):
     u = get(m, k)
     ax[0, j].imshow(u[sl], cmap="gray", vmin=0, vmax=0.9)

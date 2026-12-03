@@ -21,17 +21,11 @@ N_LARGE = 3                             # slices with the largest lesion load
 MIN_SLICE_GAP = 5                       # ...at least this many slices apart
 SMALL_TARGET = 20                       # one extra slice with ~this many lesion pixels
 
-# ---- proxy lesion mask (no ground-truth labels were supplied), normalised units
-WM_LEVEL = 1385 / 5271.5                # white matter plateau read from the clean histogram
-WM_TOL = 80 / 5271.5
-T_LO = 2200 / 5271.5                    # lesion threshold, chosen once on the clean 0% volume
-T_HI = 4300 / 5271.5                    # above this is CSF
-CSF_CORE = 4450 / 5271.5                # CSF core, lesions within CSF_MARGIN voxels of it are not used
-CSF_MARGIN = 3
-WM_FRAC_THR = 0.45                      # local white-matter fraction needed around a lesion
-WM_FRAC_SIZE = 13
-MIN_LESION_VOX = 8
-ZONE_DILATE = 3                         # lesion-bearing zone = mask dilated by this many voxels
+# ---- ground truth (BrainWeb discrete anatomical model, moderate MS lesions)
+LABEL_FILE = "phantom_1.0mm_msles2_crisp.mnc.gz"
+LESION_LABEL = 10
+ZONE_DILATE = 3                         # lesion neighbourhood zone = lesions dilated by this many voxels
+MIN_CONTRAST = 0.05                     # R is undefined when the clean lesion-surround contrast is below this
 
 # ---- lesion metrics
 DETECT_FRAC = 0.5                       # lesion detected if >= this fraction of its pixels is segmented

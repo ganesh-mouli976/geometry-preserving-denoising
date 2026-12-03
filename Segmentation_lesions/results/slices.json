@@ -3,20 +3,20 @@
   101,
   96,
   106,
-  69
+  80
  ],
  "large": [
   101,
   96,
   106
  ],
- "small": 69,
+ "small": 80,
  "lesion_pixels": {
-  "101": 309,
-  "96": 187,
-  "106": 139,
-  "69": 19
+  "101": 224,
+  "96": 163,
+  "106": 75,
+  "80": 20
  },
- "mask_type": "proxy mask from clean image",
+ "mask_type": "ground truth: BrainWeb discrete model, label 10 (MS lesion)",
  "scale": 5271.518230438232
 }
